@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BADASORI — HMM 공식 블로그</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="design-system.css" />
+  <style>
+    /* ============================================
+       RESET & BASE
+    ============================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: #212121;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; }
+    ul, ol { list-style: none; }
+    button { background: none; border: none; cursor: pointer; font-family: inherit; }
+
+    /* ============================================
+       NAVIGATION
+    ============================================ */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      height: 80px;
+      display: flex;
+      align-items: center;
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 1512px;
+      margin: 0 auto;
+      padding: 0 147px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .nav-logo img {
+      width: 191.724px;
+      height: 32px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+    }
+    .nav-links a {
+      font-size: 24px;
+      font-weight: 700;
+      color: #212121;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .nav-links a:hover { opacity: 0.6; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-search {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+    .nav-lang {
+      position: relative;
+      background: #212121;
+      border-radius: 32px;
+      height: 40px;
+      width: 101px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nav-lang-inactive {
+      position: absolute;
+      left: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #717171;
+    }
+    .nav-lang-active {
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      background: #fff;
+      border-radius: 32px;
+      height: 36px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #000;
+    }
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 4px;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: #212121;
+      border-radius: 2px;
+    }
+
+    /* ============================================
+       HERO / SPOTIFY CAROUSEL
+    ============================================ */
+    .hero {
+      background: linear-gradient(148.68deg, rgba(255,107,157,0.25) 0%, rgba(255,179,102,0.25) 100%);
+      position: relative;
+      overflow: hidden;
+      min-height: 840px;
+    }
+    .hero-slider {
+      position: relative;
+      width: 100%;
+      min-height: 840px;
+    }
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 147px;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+      pointer-events: none;
+    }
+    .hero-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding-top: 60px;
+      padding-bottom: 100px;
+      max-width: 620px;
+      flex-shrink: 0;
+    }
+    .hero-subtitle {
+      font-size: 28px;
+      font-weight: 700;
+      color: #171313;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: 58px;
+      font-weight: 700;
+      color: #171313;
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      margin-bottom: 52px;
+    }
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-ctrl-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .hero-ctrl-btn img { width: 24px; height: 24px; }
+    /* pause 버튼은 padding 18px + icon 12px = 48px */
+    .hero-ctrl-btn.pause { padding: 0; width: 48px; height: 48px; }
+    .hero-ctrl-pause {
+      width: 12px;
+      height: 12px;
+      position: relative;
+    }
+    .hero-ctrl-pause span {
+      display: block;
+      position: absolute;
+      width: 4px;
+      height: 12px;
+      background: #0a0a0a;
+      border-radius: 1px;
+      top: 0;
+    }
+    .hero-ctrl-pause span:first-child { left: 0; }
+    .hero-ctrl-pause span:last-child  { right: 0; }
+    /* play icon (triangle) shown when paused */
+    .hero-ctrl-btn.pause.is-playing .hero-ctrl-pause span {
+      display: none;
+    }
+    .hero-ctrl-btn.pause.is-playing .hero-ctrl-pause::after {
+      content: '';
+      display: block;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 6px 0 6px 10px;
+      border-color: transparent transparent transparent #171313;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Stacked album cards */
+    .hero-cards-area {
+      flex: 1;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 60px 0;
+    }
+    .hero-cards {
+      position: relative;
+      width: 560px;
+      height: 560px;
+      flex-shrink: 0;
+    }
+    .hero-card {
+      position: absolute;
+      border-radius: 10px;
+      box-shadow: 2px 5px 27px rgba(0,0,0,0.4);
+    }
+    .hero-card-back {
+      width: 500px; height: 500px;
+      right: -30px; bottom: -30px;
+      background: linear-gradient(135deg, #ffd666 0%, #ff9966 100%);
+      opacity: 0.7;
+      z-index: 1;
+    }
+    .hero-card-mid {
+      width: 500px; height: 500px;
+      left: -15px; top: -5px;
+      background: linear-gradient(135deg, #66ffb3 0%, #66d9ff 100%);
+      opacity: 0.7;
+      z-index: 2;
+    }
+    .hero-card-front {
+      width: 540px; height: 540px;
+      left: 0; top: 0;
+      background: #5da7ff;
+      overflow: hidden;
+      z-index: 3;
+    }
+    .hero-card-front img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* Hero bottom bar */
+    .hero-bottom {
+      max-width: 1512px;
+      margin: 0 auto;
+      padding: 0 147px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-pagination {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-pagination-num {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #171313;
+      line-height: 1;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .hero-pagination-num.dim { opacity: 0.35; }
+    .hero-pagination-bar {
+      width: 80px; height: 2px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes hero-progress {
+      from { width: 0%; }
+      to   { width: 100%; }
+    }
+    .hero-pagination-bar::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 0%; height: 100%;
+      background: #171313;
+      border-radius: 1px;
+    }
+    .hero-pagination-bar.running::after {
+      animation: hero-progress 5s linear forwards;
+    }
+    .hero-scroll-down {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .hero-scroll-label {
+      font-size: 13.6px;
+      font-weight: 700;
+      color: #171313;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hero-scroll-circle {
+      width: 66px; height: 66px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-scroll-circle img { width: 24px; height: 24px; }
+
+    /* ============================================
+       새로운 이야기
+    ============================================ */
+    .stories-section {
+      padding: 72px 0 64px;
+      overflow: hidden;
+    }
+    .stories-title {
+      text-align: center;
+      font-size: 48px;
+      font-weight: 700;
+      color: #212121;
+      letter-spacing: -2.4px;
+      line-height: 60px;
+      margin-bottom: 32px;
+    }
+    .stories-viewport {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .stories-viewport::-webkit-scrollbar { display: none; }
+    .stories-list {
+      display: flex;
+      gap: 24px;
+      padding: 4px 147px 24px;
+      width: max-content;
+    }
+
+    /* Story card */
+    .story-card {
+      width: 408px;
+      height: 496px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(171,190,209,0.4);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .story-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(171,190,209,0.5);
+    }
+    .story-card.life  { background: #b5ffe2; }
+    .story-card.news  { background: #dee0ff; }
+    .story-card.event { background: #ffe2f0; }
+    .story-card.crew  { background: #ffe7c0; }
+
+    .story-card-body {
+      position: absolute;
+      top: 24px; left: 24px; right: 24px;
+    }
+    .story-card-tag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .story-card-tag img { width: 23px; height: 23px; }
+    .story-card-tag-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #333;
+      line-height: 1.35;
+    }
+    .story-card-kicker {
+      font-size: 18px;
+      font-weight: 400;
+      color: #000;
+      line-height: 1.35;
+      letter-spacing: -0.6px;
+      margin-bottom: 8px;
+    }
+    .story-card-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: #000;
+      line-height: 1.35;
+      letter-spacing: -0.2px;
+      margin-bottom: 8px;
+    }
+    .story-card-date {
+      font-size: 16px;
+      font-weight: 400;
+      color: #666;
+      letter-spacing: -0.25px;
+      line-height: 1.35;
+    }
+    .story-card-illus {
+      position: absolute;
+      overflow: hidden;
+    }
+    .story-card-illus img {
+      width: 100%; height: auto;
+      display: block;
+    }
+
+    /* Stories navigation */
+    .stories-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 0 0 147px;
+      margin-top: 8px;
+    }
+    .stories-nav-btn {
+      width: 42px; height: 42px;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stories-nav-btn img { width: 42px; height: 42px; display: block; }
+    .stories-nav-btn.next img { transform: rotate(180deg); }
+
+    /* ============================================
+       FULL BANNER (절찬모집)
+    ============================================ */
+    .full-banner {
+      background: #104abf;
+      height: 574px;
+      position: relative;
+      overflow: hidden;
+    }
+    .full-banner-inner {
+      max-width: 1512px;
+      margin: 0 auto;
+      padding: 0 149px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .full-banner-text {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+    }
+    .full-banner-eyebrow {
+      font-size: 56px;
+      font-weight: 700;
+      color: #fcd100;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .full-banner-heading {
+      font-size: 42px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.35;
+      letter-spacing: -0.6px;
+      margin-bottom: 20px;
+    }
+    .full-banner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #000;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 16px 24px;
+      border-radius: 36px;
+      letter-spacing: -0.6px;
+      line-height: 30px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .full-banner-btn:hover { opacity: 0.9; }
+    .full-banner-btn img { width: 24px; height: 24px; }
+    .full-banner-photo {
+      position: absolute;
+      right: 149px;
+      top: 4px;
+      width: 701px;
+      height: 506.5px;
+    }
+    .full-banner-photo-img {
+      position: absolute;
+      left: 0; top: 0;
+      width: 701px; height: 494px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .full-banner-photo-img img {
+      position: absolute;
+      top: 0;
+      left: -9.46%;
+      width: 195.9%;
+      height: 156.3%;
+      max-width: none;
+    }
+    .full-banner-deco {
+      position: absolute;
+      left: 34.5px;
+      width: 540.231px;
+      height: 53.5px;
+    }
+    .full-banner-deco img { position: absolute; display: block; }
+    .full-banner-misc {
+      position: absolute;
+      overflow: hidden;
+    }
+    .full-banner-misc img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    /* ============================================
+       MEDIA SECTION
+    ============================================ */
+    .media-section {
+      padding: 40px 0;
+    }
+    .media-inner {
+      max-width: 1512px;
+      margin: 0 auto;
+      padding: 0 147px;
+      display: flex;
+      gap: 24px;
+    }
+    .media-card {
+      flex: 1;
+      height: 248px;
+      background: #ededed;
+      border: 1px solid #f6f6f6;
+      box-shadow: 0 8px 16px rgba(171,190,209,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .media-card-body {
+      position: absolute;
+      left: 23px;
+      top: 39px;
+      right: 260px;
+    }
+    .media-card-category {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0053ad;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .media-card-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #171313;
+      line-height: 1.35;
+      letter-spacing: -0.6px;
+    }
+    .media-card-link {
+      position: absolute;
+      left: 23px;
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #171313;
+      letter-spacing: -0.6px;
+      cursor: pointer;
+    }
+    .media-card-link img { width: 24px; height: 24px; }
+    .media-card-img {
+      position: absolute;
+      right: 0; top: 0;
+      width: 248px; height: 248px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .media-card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    .site-footer {
+      background: #28313e;
+      position: relative;
+    }
+    .footer-top-bar {
+      max-width: 1512px;
+      margin: 0 auto;
+      padding: 32px 147px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo img {
+      height: 28px;
+      width: auto;
+    }
+    .footer-top-links {
+      display: flex;
+      align-items: center;
+      gap: 56px;
+    }
+    .footer-top-links a {
+      font-size: 16px;
+      font-weight: 400;
+      color: #fff;
+      line-height: 32px;
+    }
+    .footer-top-links a:hover { opacity: 0.7; }
+    .footer-family-dropdown {
+      background: #fff;
+      border: 1px solid #abbed1;
+      border-radius: 4px;
+      height: 40px;
+      width: 184px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 16px;
+      cursor: pointer;
+    }
+    .footer-family-dropdown span {
+      flex: 1;
+      font-size: 16px;
+      color: #4d4d4d;
+      white-space: nowrap;
+    }
+    .footer-family-dropdown img {
+      width: 24px; height: 24px;
+    }
+
+    .footer-divider {
+      max-width: 1512px;
+      margin: 24px auto 0;
+      padding: 0 147px;
+    }
+    .footer-divider-line {
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .footer-bottom-bar {
+      max-width: 1512px;
+      margin: 0 auto;
+      padding: 24px 147px 40px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .footer-info {
+      font-size: 14px;
+      line-height: 26px;
+      font-weight: 400;
+    }
+    .footer-info-label { color: #89939e; }
+    .footer-info-value { color: #fff; }
+    .footer-copyright { color: #89939e; margin-top: 4px; }
+    .footer-copyright strong { color: #fff; font-weight: 700; }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-socials a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px; height: 40px;
+    }
+    .footer-socials a img { width: 40px; height: 40px; }
+    .footer-socials .linkedin-wrap {
+      background: #fff;
+      border-radius: 20px;
+      width: 40px; height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .footer-socials .linkedin-wrap img { width: 24px; height: 24px; }
+
+    .footer-top-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px; height: 64px;
+      cursor: pointer;
+      position: relative;
+    }
+    .footer-top-btn img { width: 64px; height: 64px; }
+
+    /* ============================================
+       RESPONSIVE — TABLET (768~1199px)
+    ============================================ */
+    @media (min-width: 768px) and (max-width: 1199px) {
+      .nav-inner { padding: 0 48px; }
+      .nav-links { gap: 24px; }
+      .nav-links a { font-size: 18px; }
+      .hero-slide  { padding: 0 48px; }
+      .hero-title { font-size: 44px; }
+      .hero-bottom { padding: 0 48px 40px; }
+      .hero-cards { width: 440px; height: 440px; }
+      .hero-card-front { width: 420px; height: 420px; }
+      .hero-card-back { width: 390px; height: 390px; right: -20px; bottom: -20px; }
+      .hero-card-mid { width: 390px; height: 390px; }
+      .stories-list { padding: 4px 48px 24px; }
+      .stories-nav { padding-left: 48px; }
+      .full-banner-inner { padding: 0 48px; }
+      .full-banner-photo { right: 48px; width: 500px; }
+      .full-banner-eyebrow { font-size: 44px; }
+      .full-banner-heading { font-size: 32px; }
+      .media-inner { padding: 0 48px; }
+      .footer-top-bar { padding: 32px 48px 0; }
+      .footer-divider { padding: 0 48px; }
+      .footer-bottom-bar { padding: 24px 48px 40px; }
+    }
+
+    /* ============================================
+       RESPONSIVE — MOBILE (<768px)
+    ============================================ */
+    @media (max-width: 767px) {
+      /* Nav */
+      .nav-inner { padding: 0 24px; }
+      .nav-right { display: none; }
+      .nav-toggle { display: flex; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 80px; left: 0; right: 0;
+        background: #fff;
+        border-bottom: 1px solid #eee;
+        padding: 24px;
+        gap: 16px;
+        z-index: 99;
+      }
+      .nav-links.open a { font-size: 20px; }
+
+      /* Hero */
+      .hero { min-height: auto; }
+      .hero-slider { min-height: 680px; }
+      .hero-slide {
+        padding: 40px 24px 0;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 32px;
+      }
+      .hero-content {
+        padding-top: 0;
+        padding-bottom: 48px;
+        max-width: 100%;
+        width: 100%;
+      }
+      .hero-title { font-size: 34px; margin-bottom: 32px; }
+      .hero-subtitle { font-size: 16px; }
+      .hero-cards-area {
+        justify-content: center;
+        padding: 0;
+        width: 100%;
+      }
+      .hero-cards { width: 280px; height: 280px; }
+      .hero-card-front { width: 260px; height: 260px; }
+      .hero-card-back { width: 230px; height: 230px; right: -20px; bottom: -20px; }
+      .hero-card-mid { width: 230px; height: 230px; }
+      .hero-bottom { padding: 0 24px 36px; }
+      .hero-scroll-down { display: none; }
+
+      /* Stories */
+      .stories-section { padding: 48px 0 40px; }
+      .stories-title { font-size: 28px; letter-spacing: -1.4px; }
+      .stories-list { padding: 4px 24px 24px; gap: 16px; }
+      .story-card { width: 280px; height: 360px; }
+      .story-card-title { font-size: 22px; }
+      .stories-nav { padding-left: 24px; }
+
+      /* Full banner */
+      .full-banner { height: auto; padding: 48px 0; }
+      .full-banner-inner { padding: 0 24px; height: auto; }
+      .full-banner-photo { display: none; }
+      .full-banner-eyebrow { font-size: 36px; }
+      .full-banner-heading { font-size: 26px; }
+      .full-banner-btn { font-size: 20px; }
+
+      /* Media */
+      .media-section { padding: 24px 0; }
+      .media-inner { flex-direction: column; padding: 0 24px; }
+      .media-card { height: auto; min-height: 200px; }
+      .media-card-body { right: 210px; }
+      .media-card-title { font-size: 22px; }
+      .media-card-category { font-size: 22px; }
+
+      /* Footer */
+      .footer-top-bar { flex-wrap: wrap; gap: 16px; padding: 24px 24px 0; }
+      .footer-divider { padding: 0 24px; }
+      .footer-bottom-bar { flex-direction: column; gap: 24px; padding: 24px; }
+      .footer-right { align-items: flex-start; }
+      .footer-top-btn { position: fixed; bottom: 24px; right: 24px; z-index: 50; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <header class="site-nav" id="page-top">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <img src="https://www.figma.com/api/mcp/asset/4a00d4ce-3bdc-47f3-87b3-491f495dd8fd" alt="BADASORI" />
+      </a>
+
+      <div class="nav-right">
+        <nav>
+          <ul class="nav-links" id="navLinks">
+            <li><a href="#">NEWS</a></li>
+            <li><a href="#">CREW</a></li>
+            <li><a href="#">LIFE</a></li>
+            <li><a href="#">EVENT</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <img class="nav-search" src="https://www.figma.com/api/mcp/asset/373e9e11-fbcd-4de0-baf6-9c34499a8107" alt="검색" />
+          <div class="nav-lang">
+            <span class="nav-lang-inactive">ENG</span>
+            <span class="nav-lang-active">한글</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== HERO CAROUSEL ===================== -->
+  <section class="hero" id="hero-section">
+    <div class="hero-slider" id="heroSlider">
+
+      <!-- SLIDE 01 — LIFE -->
+      <div class="hero-slide" data-index="0">
+        <div class="hero-content">
+          <p class="hero-subtitle">트렌드 체크 2026 ver.</p>
+          <h1 class="hero-title">MZ력 테스트를<br>지금 바로<br>해보세요!</h1>
+          <div class="hero-controls">
+            <button class="hero-ctrl-btn" data-action="prev" aria-label="이전"><img src="https://www.figma.com/api/mcp/asset/03279e11-192d-4050-8736-dea41cd28243" alt="이전" /></button>
+            <button class="hero-ctrl-btn pause" data-action="pause" aria-label="일시정지"><span class="hero-ctrl-pause"><span></span><span></span></span></button>
+            <button class="hero-ctrl-btn" data-action="next" aria-label="다음"><img src="https://www.figma.com/api/mcp/asset/02c54ee2-2ac4-4a76-a5fc-7e4daa623231" alt="다음" style="transform:rotate(180deg);" /></button>
+          </div>
+        </div>
+        <div class="hero-cards-area">
+          <div class="hero-cards">
+            <div class="hero-card hero-card-back" style="background:linear-gradient(135deg,#66ffb3,#66d9ff);"></div>
+            <div class="hero-card hero-card-mid"  style="background:linear-gradient(135deg,#ffd666,#ff9966);"></div>
+            <div class="hero-card hero-card-front" style="background:#b5ffe2;">
+              <img src="https://www.figma.com/api/mcp/asset/1cf7e35c-f52d-4067-91ca-83459c5715cb" alt="LIFE 일러스트" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 02 — NEWS (active) -->
+      <div class="hero-slide active" data-index="1">
+        <div class="hero-content">
+          <p class="hero-subtitle">해기사가 그리는 세계지도 -21편-</p>
+          <h1 class="hero-title">오감이 즐거운 도시<br>상하이에서 보낸<br>특별한 하루</h1>
+          <div class="hero-controls">
+            <button class="hero-ctrl-btn" data-action="prev" aria-label="이전"><img src="https://www.figma.com/api/mcp/asset/03279e11-192d-4050-8736-dea41cd28243" alt="이전" /></button>
+            <button class="hero-ctrl-btn pause" data-action="pause" aria-label="일시정지"><span class="hero-ctrl-pause"><span></span><span></span></span></button>
+            <button class="hero-ctrl-btn" data-action="next" aria-label="다음"><img src="https://www.figma.com/api/mcp/asset/02c54ee2-2ac4-4a76-a5fc-7e4daa623231" alt="다음" style="transform:rotate(180deg);" /></button>
+          </div>
+        </div>
+        <div class="hero-cards-area">
+          <div class="hero-cards">
+            <div class="hero-card hero-card-back"></div>
+            <div class="hero-card hero-card-mid"></div>
+            <div class="hero-card hero-card-front">
+              <img src="https://www.figma.com/api/mcp/asset/d53c5709-0ac0-4a8a-87e3-9a1e03040a78" alt="상하이 도시 일러스트" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 03 — EVENT -->
+      <div class="hero-slide" data-index="2">
+        <div class="hero-content">
+          <p class="hero-subtitle">🏅 2026 동계올림픽 이벤트</p>
+          <h1 class="hero-title">대한민국 메달<br>개수를 예측해<br>보세요!</h1>
+          <div class="hero-controls">
+            <button class="hero-ctrl-btn" data-action="prev" aria-label="이전"><img src="https://www.figma.com/api/mcp/asset/03279e11-192d-4050-8736-dea41cd28243" alt="이전" /></button>
+            <button class="hero-ctrl-btn pause" data-action="pause" aria-label="일시정지"><span class="hero-ctrl-pause"><span></span><span></span></span></button>
+            <button class="hero-ctrl-btn" data-action="next" aria-label="다음"><img src="https://www.figma.com/api/mcp/asset/02c54ee2-2ac4-4a76-a5fc-7e4daa623231" alt="다음" style="transform:rotate(180deg);" /></button>
+          </div>
+        </div>
+        <div class="hero-cards-area">
+          <div class="hero-cards">
+            <div class="hero-card hero-card-back" style="background:linear-gradient(135deg,#ffd666,#ff9966);"></div>
+            <div class="hero-card hero-card-mid"  style="background:linear-gradient(135deg,#ffb3d9,#ff80b3);"></div>
+            <div class="hero-card hero-card-front" style="background:#ffe2f0;">
+              <img src="https://www.figma.com/api/mcp/asset/a6bdf441-1ab5-4da2-b986-6659ae0f89de" alt="EVENT 일러스트" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 04 — CREW -->
+      <div class="hero-slide" data-index="3">
+        <div class="hero-content">
+          <p class="hero-subtitle">HMM's Trend Report -9편-</p>
+          <h1 class="hero-title">흠크루의 생각을<br>공유합니다!</h1>
+          <div class="hero-controls">
+            <button class="hero-ctrl-btn" data-action="prev" aria-label="이전"><img src="https://www.figma.com/api/mcp/asset/03279e11-192d-4050-8736-dea41cd28243" alt="이전" /></button>
+            <button class="hero-ctrl-btn pause" data-action="pause" aria-label="일시정지"><span class="hero-ctrl-pause"><span></span><span></span></span></button>
+            <button class="hero-ctrl-btn" data-action="next" aria-label="다음"><img src="https://www.figma.com/api/mcp/asset/02c54ee2-2ac4-4a76-a5fc-7e4daa623231" alt="다음" style="transform:rotate(180deg);" /></button>
+          </div>
+        </div>
+        <div class="hero-cards-area">
+          <div class="hero-cards">
+            <div class="hero-card hero-card-back" style="background:linear-gradient(135deg,#66ffb3,#66d9ff);"></div>
+            <div class="hero-card hero-card-mid"  style="background:linear-gradient(135deg,#ffd666,#ffb347);"></div>
+            <div class="hero-card hero-card-front" style="background:#ffe7c0;">
+              <img src="https://www.figma.com/api/mcp/asset/4480e250-37d0-496f-99ee-7ed0f164cb4f" alt="CREW 일러스트" style="mix-blend-mode:multiply;" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /hero-slider -->
+
+    <!-- Pagination & Scroll -->
+    <div class="hero-bottom">
+      <div class="hero-pagination">
+        <span class="hero-pagination-num dim" data-goto="0">01</span>
+        <span class="hero-pagination-num"     data-goto="1">02</span>
+        <div class="hero-pagination-bar running" id="heroPagBar"></div>
+        <span class="hero-pagination-num dim" data-goto="2">03</span>
+        <span class="hero-pagination-num dim" data-goto="3">04</span>
+      </div>
+      <a href="#stories" class="hero-scroll-down">
+        <span class="hero-scroll-label">스크롤다운</span>
+        <div class="hero-scroll-circle">
+          <img src="https://www.figma.com/api/mcp/asset/6602484e-1186-4b23-b1e3-4b25b41d3a85" alt="아래" />
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===================== 새로운 이야기 ===================== -->
+  <section class="stories-section" id="stories">
+    <h2 class="stories-title">새로운 이야기</h2>
+
+    <div class="stories-viewport" id="storiesViewport">
+      <div class="stories-list">
+
+        <!-- LIFE -->
+        <a href="#" class="story-card life">
+          <div class="story-card-body">
+            <div class="story-card-tag">
+              <img src="https://www.figma.com/api/mcp/asset/d0e603cb-329e-41ee-81b4-4ef34e947f58" alt="" />
+              <span class="story-card-tag-name">LIFE</span>
+            </div>
+            <p class="story-card-title">트렌드 체크 2026 ver.<br>MZ력 테스트</p>
+            <p class="story-card-date">2026.02.20</p>
+          </div>
+          <div class="story-card-illus" style="left:91px;bottom:0;width:281px;height:252px;">
+            <img src="https://www.figma.com/api/mcp/asset/1cf7e35c-f52d-4067-91ca-83459c5715cb" alt="" />
+          </div>
+        </a>
+
+        <!-- NEWS -->
+        <a href="#" class="story-card news">
+          <div class="story-card-body">
+            <div class="story-card-tag">
+              <img src="https://www.figma.com/api/mcp/asset/72da2c0b-2a37-4a81-8175-a1b23367fc5e" alt="" />
+              <span class="story-card-tag-name">NEWS</span>
+            </div>
+            <p class="story-card-kicker">고객의 질문에, 더 똑똑한 답을</p>
+            <p class="story-card-title">생성형 AI 챗봇 서비스를 소개합니다</p>
+            <p class="story-card-date">2026.02.20</p>
+          </div>
+          <div class="story-card-illus" style="right:0;bottom:0;width:202px;height:210px;">
+            <img src="https://www.figma.com/api/mcp/asset/d08fc114-cf7e-484f-aec1-f49dd9134bc5" alt="" style="width:100%;height:100%;object-fit:contain;" />
+          </div>
+        </a>
+
+        <!-- EVENT -->
+        <a href="#" class="story-card event">
+          <div class="story-card-body">
+            <div class="story-card-tag">
+              <img src="https://www.figma.com/api/mcp/asset/ba7bd80e-219a-404f-8894-21cf4884f168" alt="" />
+              <span class="story-card-tag-name">EVENT</span>
+            </div>
+            <p class="story-card-kicker">🏅 2026 동계올림픽 이벤트</p>
+            <p class="story-card-title">대한민국 메달 개수를 예측해 보세요! 당첨자를 발표합니다</p>
+            <p class="story-card-date">2026.02.20</p>
+          </div>
+          <div class="story-card-illus" style="left:155px;bottom:0;width:187px;height:230px;">
+            <img src="https://www.figma.com/api/mcp/asset/a6bdf441-1ab5-4da2-b986-6659ae0f89de" alt="" style="width:100%;height:100%;object-fit:contain;" />
+          </div>
+        </a>
+
+        <!-- CREW -->
+        <a href="#" class="story-card crew">
+          <div class="story-card-body">
+            <div class="story-card-tag">
+              <img src="https://www.figma.com/api/mcp/asset/eaefbab8-8cb1-4142-bb6a-a537fffb8fb2" alt="" />
+              <span class="story-card-tag-name">CREW</span>
+            </div>
+            <p class="story-card-kicker">HMM's Trend Report -9편-</p>
+            <p class="story-card-title">흠크루의 생각을 공유합니다!</p>
+            <p class="story-card-date">2026.02.20</p>
+          </div>
+          <div class="story-card-illus" style="left:117px;bottom:0;width:291px;height:226px;">
+            <img src="https://www.figma.com/api/mcp/asset/4480e250-37d0-496f-99ee-7ed0f164cb4f" alt="" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;" />
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <div class="stories-nav">
+      <button class="stories-nav-btn" id="storiesPrev" aria-label="이전 카드">
+        <img src="https://www.figma.com/api/mcp/asset/137666ab-9de3-4154-a4b4-890edcb28ab0" alt="이전" />
+      </button>
+      <button class="stories-nav-btn next" id="storiesNext" aria-label="다음 카드">
+        <img src="https://www.figma.com/api/mcp/asset/029b9af5-44d7-41bc-b287-cda3b3f4ff49" alt="다음" />
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== FULL BANNER ===================== -->
+  <section class="full-banner">
+    <div class="full-banner-inner">
+      <div class="full-banner-text">
+        <p class="full-banner-eyebrow">절찬모집!</p>
+        <p class="full-banner-heading">2026 새로운 코너를<br>빛내줄 흠크루를 찾습니다!</p>
+        <a href="#" class="full-banner-btn">
+          <span>신청하기</span>
+          <img src="https://www.figma.com/api/mcp/asset/c73623b7-8476-4d4f-9b01-d81465959aca" alt="" />
+        </a>
+      </div>
+      <div class="full-banner-photo">
+        <!-- 메인 인물 사진 -->
+        <div class="full-banner-photo-img">
+          <img src="https://www.figma.com/api/mcp/asset/f454eed5-2b69-49fd-aaa3-ee811b373ba9" alt="흠크루 모집 사진" />
+        </div>
+
+        <!-- 장식 반짝이 — 위쪽 행 (top: 230px) -->
+        <div class="full-banner-deco" style="top:230px;">
+          <img src="https://www.figma.com/api/mcp/asset/ff94da7f-3caa-47af-bae9-82edf8129010" style="left:0;width:78.049px;height:53.5px;" alt="" />
+          <img src="https://www.figma.com/api/mcp/asset/37fb5a92-e6b6-4eb2-a96f-209fec8fc86c" style="left:230.5px;width:77.731px;height:52.5px;" alt="" />
+          <img src="https://www.figma.com/api/mcp/asset/37fb5a92-e6b6-4eb2-a96f-209fec8fc86c" style="left:462.5px;width:77.731px;height:52.5px;" alt="" />
+          <div class="full-banner-misc" style="left:177.5px;top:1px;width:53px;height:53px;">
+            <img src="https://www.figma.com/api/mcp/asset/fa7efbf3-a422-490f-896b-d241532be197" alt="" />
+          </div>
+        </div>
+
+        <!-- 장식 반짝이 — 아래쪽 행 (top: 453px) -->
+        <div class="full-banner-deco" style="top:453px;">
+          <img src="https://www.figma.com/api/mcp/asset/ff94da7f-3caa-47af-bae9-82edf8129010" style="left:0;width:78.049px;height:53.5px;" alt="" />
+          <img src="https://www.figma.com/api/mcp/asset/37fb5a92-e6b6-4eb2-a96f-209fec8fc86c" style="left:230.5px;width:77.731px;height:52.5px;" alt="" />
+          <img src="https://www.figma.com/api/mcp/asset/37fb5a92-e6b6-4eb2-a96f-209fec8fc86c" style="left:462.5px;width:77.731px;height:52.5px;" alt="" />
+          <div class="full-banner-misc" style="left:421.5px;top:1px;width:53px;height:53px;">
+            <img src="https://www.figma.com/api/mcp/asset/fa7efbf3-a422-490f-896b-d241532be197" alt="" />
+          </div>
+        </div>
+
+        <!-- 장식 반짝이 — 우상단 (left: 627px, top: 17px) -->
+        <div class="full-banner-misc" style="left:627px;top:17px;width:53px;height:53px;">
+          <img src="https://www.figma.com/api/mcp/asset/fa7efbf3-a422-490f-896b-d241532be197" alt="" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MEDIA SECTION ===================== -->
+  <section class="media-section">
+    <div class="media-inner">
+
+      <!-- 홍보영상 -->
+      <div class="media-card">
+        <div class="media-card-body">
+          <p class="media-card-category">홍보영상</p>
+          <p class="media-card-title">특수화물 운송 서비스<br>홍보영상을 만나보세요!</p>
+        </div>
+        <a href="#" class="media-card-link">
+          <span>바로가기</span>
+          <img src="https://www.figma.com/api/mcp/asset/5fbabe34-d40b-46b1-8715-20f29b252b0a" alt="" />
+        </a>
+        <div class="media-card-img">
+          <img src="https://www.figma.com/api/mcp/asset/6a15c17e-3bd0-4533-b581-9061f44ac891" alt="특수화물 운송 서비스" />
+        </div>
+      </div>
+
+      <!-- A-YO -->
+      <div class="media-card">
+        <div class="media-card-body">
+          <p class="media-card-category">컨테이너 운영관제시스템</p>
+          <p class="media-card-title">A-YO를 소개합니다!</p>
+        </div>
+        <a href="#" class="media-card-link">
+          <span>바로가기</span>
+          <img src="https://www.figma.com/api/mcp/asset/5fbabe34-d40b-46b1-8715-20f29b252b0a" alt="" />
+        </a>
+        <div class="media-card-img">
+          <img src="https://www.figma.com/api/mcp/asset/b6b50492-174f-4f81-a8f4-3b113793cc3c" alt="A-YO 컨테이너 운영관제시스템" />
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="footer-top-bar">
+      <a href="/" class="footer-logo">
+        <img src="https://www.figma.com/api/mcp/asset/ff76ab3b-05d9-4d67-999c-88be42714acf" alt="BADASORI" />
+      </a>
+      <nav class="footer-top-links">
+        <a href="#">개인정보취급방침</a>
+        <a href="#">독자의견 보내기</a>
+      </nav>
+      <div class="footer-family-dropdown" role="button" tabindex="0">
+        <span>Family Site</span>
+        <img src="https://www.figma.com/api/mcp/asset/5a00d22f-0d67-432a-bf54-07b78f0e7105" alt="▼" />
+      </div>
+    </div>
+
+    <div class="footer-divider">
+      <div class="footer-divider-line"></div>
+    </div>
+
+    <div class="footer-bottom-bar">
+      <div class="footer-info">
+        <p>
+          <span class="footer-info-label">발행인</span>
+          <span class="footer-info-value">&nbsp;김경배&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <span class="footer-info-label">기획</span>
+          <span class="footer-info-value">&nbsp;HMM 대외협력실 유주연&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <span class="footer-info-label">주소</span>
+          <span class="footer-info-value">&nbsp;서울특별시 영등포구 여의대로 108 파크원 타워1</span>
+        </p>
+        <p>
+          <span class="footer-info-label">TEL.</span>
+          <span class="footer-info-value">&nbsp;02-3706-6028&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+          <span class="footer-info-label">FAX.</span>
+          <span class="footer-info-value">&nbsp;02-2738-7232</span>
+        </p>
+        <p>&nbsp;</p>
+        <p class="footer-copyright">
+          Copyright @ <strong>HMM21</strong> All rights reserved
+        </p>
+      </div>
+
+      <div class="footer-right">
+        <div class="footer-socials">
+          <a href="#" aria-label="Facebook">
+            <img src="https://www.figma.com/api/mcp/asset/8fc22c96-b96d-47ce-85d3-93d3d146f3ac" alt="Facebook" />
+          </a>
+          <a href="#" aria-label="Instagram">
+            <img src="https://www.figma.com/api/mcp/asset/1cf9a808-2873-43ac-98b4-b6dbd0e46c14" alt="Instagram" />
+          </a>
+          <a href="#" aria-label="LinkedIn" class="linkedin-wrap">
+            <img src="https://www.figma.com/api/mcp/asset/08a5fa5e-9f19-411d-aeb1-3a288c8a89eb" alt="LinkedIn" />
+          </a>
+          <a href="#" aria-label="YouTube">
+            <img src="https://www.figma.com/api/mcp/asset/f2ff4d65-2a79-4104-b0f8-5df3d304f78a" alt="YouTube" />
+          </a>
+        </div>
+        <a href="#page-top" class="footer-top-btn" aria-label="맨 위로">
+          <img src="https://www.figma.com/api/mcp/asset/6edfb461-eb3a-4958-9aaa-c13353a4a154" alt="TOP" />
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile nav toggle
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    // Close nav on outside click
+    document.addEventListener('click', (e) => {
+      if (!navToggle.contains(e.target) && !navLinks.contains(e.target)) {
+        navLinks.classList.remove('open');
+      }
+    });
+
+    // Stories horizontal scroll
+    const viewport = document.getElementById('storiesViewport');
+    const CARD_W = 408 + 24;
+    document.getElementById('storiesNext').addEventListener('click', () => {
+      viewport.scrollBy({ left: CARD_W, behavior: 'smooth' });
+    });
+    document.getElementById('storiesPrev').addEventListener('click', () => {
+      viewport.scrollBy({ left: -CARD_W, behavior: 'smooth' });
+    });
+
+    // ============================================================
+    //  HERO CAROUSEL
+    // ============================================================
+    (function () {
+      const slider   = document.getElementById('heroSlider');
+      const slides   = Array.from(slider.querySelectorAll('.hero-slide'));
+      const pagNums  = Array.from(document.querySelectorAll('.hero-pagination-num'));
+      const pagBar   = document.getElementById('heroPagBar');
+      const TOTAL    = slides.length;
+      const DELAY    = 5000;
+      let current    = slides.findIndex(s => s.classList.contains('active'));
+      let timer      = null;
+      let paused     = false;
+      let touchStartX = 0;
+
+      /* ── go to slide n ── */
+      function goTo(n) {
+        const next = ((n % TOTAL) + TOTAL) % TOTAL;
+        if (next === current) return;
+
+        slides[current].classList.remove('active');
+        pagNums[current].classList.add('dim');
+
+        current = next;
+
+        slides[current].classList.add('active');
+        pagNums[current].classList.remove('dim');
+
+        restartBar();
+      }
+
+      /* ── progress bar ── */
+      function restartBar() {
+        pagBar.classList.remove('running');
+        void pagBar.offsetWidth;           // force reflow → restart CSS animation
+        if (!paused) pagBar.classList.add('running');
+      }
+
+      /* ── autoplay timer ── */
+      function startTimer() {
+        clearInterval(timer);
+        timer = setInterval(() => goTo(current + 1), DELAY);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      /* ── pause / play toggle ── */
+      function togglePause() {
+        paused = !paused;
+        // update every pause button icon across all slides
+        slider.querySelectorAll('[data-action="pause"]').forEach(btn => {
+          btn.classList.toggle('is-playing', paused);
+          btn.setAttribute('aria-label', paused ? '재생' : '일시정지');
+        });
+        if (paused) {
+          stopTimer();
+          pagBar.classList.remove('running');
+        } else {
+          restartBar();
+          startTimer();
+        }
+      }
+
+      /* ── event delegation on slider (handles controls duplicated across slides) ── */
+      slider.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+
+        if (action === 'pause') {
+          togglePause();
+        } else if (action === 'prev') {
+          goTo(current - 1);
+          if (!paused) startTimer();
+        } else if (action === 'next') {
+          goTo(current + 1);
+          if (!paused) startTimer();
+        }
+      });
+
+      /* ── pagination number clicks ── */
+      pagNums.forEach((num, i) => {
+        num.style.cursor = 'pointer';
+        num.addEventListener('click', () => {
+          goTo(i);
+          if (!paused) startTimer();
+        });
+      });
+
+      /* ── keyboard ── */
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft')  { goTo(current - 1); if (!paused) startTimer(); }
+        if (e.key === 'ArrowRight') { goTo(current + 1); if (!paused) startTimer(); }
+      });
+
+      /* ── touch swipe ── */
+      slider.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      slider.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+          if (!paused) startTimer();
+        }
+      }, { passive: true });
+
+      /* ── kick off ── */
+      startTimer();
+    })();
+  </script>
+</body>
+</html>
